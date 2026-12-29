@@ -1,0 +1,46 @@
+name: Pulse Windows x64
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Simulate game sessions, cancellation and renderer failures
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" debian:13-slim bash -euc '
+            apt-get update -qq
+            apt-get install -y --no-install-recommends gcc g++ binutils libllvm19 libshaderc1 python3
+            mkdir /tmp/pulse && cd /tmp/pulse
+            bash /repo/src/tests/test.sh
+          '
+  verify:
+    needs: simulation
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and verify Win32 and D3D11 WARP
+        shell: cmd
+        run: call build.cmd
+      - name: Launch the portable app and check graceful exit
+        shell: pwsh
+        run: ./src/tests/smoke.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Pulse64-Windows-x64
+          path: |
+            dist/Pulse64.exe
+            dist/START.txt
+            dist/SHA256.txt
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,50 @@
+Pulse 64 3.1 beta. Build and test from an empty directory on Debian 13 x86-64.
+Toolchain used: GCC 14.2, GNU binutils 2.44 with i386pep, libLLVM.so.19.1,
+Python 3, Bash, G++ 14, libshaderc.so.1. No downloads or build-time code generation services needed.
+
+mkdir build
+cd build
+bash ../src/tests/test.sh
+
+For just the executable use python3 ../src/link.py in the build directory.
+link.py emits GCC Microsoft x64 ABI assembly and import tables. resources.py
+generates the application manifest and icon group. coff.py assembles the
+translated directives with LLVM targeting x86-64 Windows. GNU ld links the
+PE32+ GUI binary without a C runtime. win.h contains the used Win32 ABI subset.
+No dependencies outside Windows system DLLs are loaded by the application.
+
+tests/sim.c exercises the same compiler assembly linked with mock OS functions.
+tests/verify.py compares code and static data against the final PE sections.
+The mock rejects one display change intentionally. The rejection message
+is expected and the suite should end with PASS. SVG test renders use sample
+values and Open Sans. Windows uses Segoe UI. These tests are not a Windows
+integration test, driver validation or performance benchmark.
+
+Suggested Windows checks:
+1. Confirm display, memory, CPU load and scaling at 100% and 125% system DPI.
+2. With a windowed game, test cancel, 15-second rollback, confirmation,
+   Ctrl+Alt+F10, Alt+Tab, window closure and priority restoration.
+3. Check DWM with a controller. Validate output on the primary display.
+4. Use a disposable document to check polite WM_CLOSE. Verify the selected
+   game is absent on the memory page. Try the working set command once.
+5. Check cleanup only with disposable old temporary files. Confirm updated
+   or locked files are skipped and that restoration from Recycle Bin works.
+
+Game mode tests use mock processes, a simulated power scheme and simulated
+per-user preferences. Test auto-on and rollback on Windows before relying
+on them. Check launch, manual stop, Alt+Tab, game exit, power-plan override,
+blocked process priority, registry access and restart with a pending plan.
+
+Version 3 included tests
+- tests/render_test.h is a COM simulation. Its output rates are artificial.
+- tests/shader.py compiles the five HLSL entry points to SPIR-V for syntax
+  checks. Windows uses D3DCompile to compile the embedded source to SM5.
+- tests/motion.py reuses the body of the search and synthesis functions in
+  a grayscale C++ harness. It checks a static pattern and a horizontal shift.
+  This does not test native GPU interpolation, D3DCompile or capture hardware.
+- tests/sim.c exercises the AMD log parser with two synthetic CSV files.
+
+On Windows first try the built-in pattern, Ctrl+Alt+F6 and Ctrl+Alt+F7.
+Then test a 720p SDR game window on the primary display. Check cropping,
+frame pacing, focus changes, overlays, F10 stop and timeout. Compare the
+application's own FPS against a game counter or AMD driver logs separately.
