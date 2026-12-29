@@ -29,3 +29,4 @@ Copy-Item $exe ./dist/Pulse64.exe
 Copy-Item ./guide.txt ./dist/START.txt
 $hash = (Get-FileHash ./dist/Pulse64.exe -Algorithm SHA256).Hash
 "$hash  Pulse64.exe" | Set-Content ./dist/SHA256.txt -Encoding ascii
+Write-Output "Pulse64.exe SHA256 $hash"
